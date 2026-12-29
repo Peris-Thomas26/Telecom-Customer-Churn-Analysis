@@ -1,56 +1,75 @@
 # Telecom Customer Churn Analysis
 
-## Background and Overview
+Which customers of a phone and internet company are likely to leave, and what do they have in common? This project analyses 7,043 customer records and trains a random forest model to predict churn.
 
-Elist Electronics, established in 2018, is a global e-commerce telecom company selling popular electronics worldwide. The company loses 26.54% of customers annually. This project identifies which customers will churn and why, enabling targeted retention strategies worth $2-5M in annual revenue recovery.
-
----
-
-## Data Structure Overview
-
-Dataset: IBM Telecom Customer Churn | Records: 7,043 customers | Features: 21 variables
+**Data:** IBM's public Telco Customer Churn sample dataset (7,043 customers, 21 columns). It is a sample dataset, not data from a real client.
 
 ---
 
-## Executive Summary
+## Summary
 
-Key Finding: Customers in their first 18 months, with high monthly bills, and on fiber optic service are at greatest churn risk.
-
-Model Performance: 78.7% accuracy | Revenue Opportunity: $2-5M annually
-
----
-
-## Insights Deep Dive
-
-### 1. New Customers Leave Too Quickly
-Churned customers: 18 months avg | Loyal customers: 37.6 months avg
-
-### 2. Price Sensitivity
-Churned customers pay $74.44/month vs $61.27 for stayers (21% higher)
-
-### 3. Fiber Optic Crisis  
-Fiber optic churn: 42% | DSL churn: 19% | No internet: 7%
-
-
-### 4. Protective Services Reduce Churn
-Tech support and online security show 30%+ lower churn
-
+- **26.5%** of customers in the dataset left.
+- Customers who left were newer, paid more each month, and were more often on fiber optic internet.
+- The model reached **78.7% accuracy** on 2,113 customers it had not seen, and identified **48%** of those who left.
 
 ---
 
-## Recommendations
+## Findings
 
-1. Fix fiber optic service (42% churn)
-2. Launch first 18-month success program
-3. Price optimization for high-spend customers
+| Factor | Customers who left | Customers who stayed |
+|---|---|---|
+| Average time as a customer | 18.0 months | 37.6 months |
+| Average monthly charge | $74.44 | $61.27 |
 
+| Group | Share who left |
+|---|---|
+| Fiber optic internet | 42% |
+| DSL internet | 19% |
+| No internet service | 7% |
+| Internet customers without tech support | 42% |
+| Internet customers with tech support | 15% |
+| Internet customers without online security | 42% |
+| Internet customers with online security | 15% |
 
-Expected Impact: Reduce churn 26.5% to <20% = $2-5M recovered
+![Churn patterns](results/visualizations/01_churn_patterns.png)
+
+These are patterns, not proof of cause. For example, customers who buy tech support may already be more committed.
 
 ---
 
-## Technical Details
+## Model
 
-Notebooks: 01_data_exploration, 02_data_cleaning, 03_churn_modeling
+Random forest with 100 trees, 70/30 split that keeps the churn rate equal in both sets.
 
-To run: pip install -r requirements.txt && jupyter notebook
+| Measure | Result | Meaning |
+|---|---|---|
+| Accuracy | 78.7% | Share of all predictions that were correct |
+| Precision | 62.8% | Of the customers flagged as leaving, how many did |
+| Recall | 48.1% | Of the customers who left, how many were flagged |
+
+Predicting that nobody leaves would already be 73.4% accurate, so recall is the more useful measure here. The model misses about half of the customers who leave. Next steps would be to lower the decision threshold, weight the classes and compare with logistic regression.
+
+![Feature importance](results/visualizations/02_feature_importance.png)
+![Confusion matrix](results/visualizations/03_confusion_matrix.png)
+
+---
+
+## What a company could test
+
+1. Find out why fiber optic customers leave more often: price, reliability or service.
+2. Give new customers more support in their first 18 months.
+3. Offer tech support or online security to new customers as a trial, and measure whether fewer leave.
+
+---
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python download_data.py
+cd notebooks && jupyter notebook
+```
+
+Notebooks: `01_data_exploration`, `02_data_cleaning`, `03_churn_modeling`
+
+**Tools:** Python, Pandas, scikit-learn, Matplotlib, Seaborn
